@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treasure Hunt Adventure</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.2/p5.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    canvas {
+      border: 2px solid #4B5563;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="bg-gray-800 text-white flex flex-col items-center justify-center min-h-screen">
+  <div class="max-w-3xl w-full p-8 bg-gray-900 rounded-lg shadow-lg">
+    <h1 class="text-3xl font-bold mb-6 text-center">Treasure Hunt Adventure</h1>
+    <div id="status" class="text-xl mb-6 text-center h-12"></div>
+    <div class="w-full bg-gray-600 rounded-full h-6 mb-6">
+      <div id="progress" class="bg-indigo-500 h-6 rounded-full transition-all duration-500" style="width: 0%"></div>
+    </div>
+    <div class="flex justify-center mb-6">
+      <canvas id="animation"></canvas>
+    </div>
+    <button id="start" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-lg font-semibold">Start Adventure</button>
+  </div>
+
+  <script>
+    // TreasureMap class with new plot points
+    class TreasureMap {
+      static getInitialClue() {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            resolve("Found a dusty scroll in the ancient library...");
+          }, 1000);
+        });
+      }
+
+      static decodeAncientScript(clue) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            if (!clue) {
+              reject("No clue to decode!");
+            }
+            resolve("Decoding complete! The treasure awaits in a hidden temple...");
+          }, 1500);
+        });
+      }
+
+      static navigateJungle(location) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            const success = Math.random() > 0.3; // 70% success rate
+            if (!success) {
+              reject("Lost in the dense jungle!");
+            }
+            resolve("Navigated through the jungle to reach the temple gates...");
+          }, 1500);
+        });
+      }
+
+      static unlockGate(jungle) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            const success = Math.random() > 0.4; // 60% success rate
+            if (!success) {
+              reject("Failed to solve the gate puzzle!");
+            }
+            resolve("Gate unlocked! You enter the ancient temple...");
+          }, 1500);
+        });
+      }
+
+      static searchTemple(gate) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            const success = Math.random() > 0.5; // 50% success rate
+            if (!success) {
+              reject("Ambushed by temple guardians!");
+            }
+            resolve("Discovered a glowing treasure chest...");
+          }, 2000);
+        });
+      }
+
+      static openTreasureBox() {
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            resolve("Success! You’ve claimed the legendary treasure!");
+          }, 1000);
+        });
+      }
+    }
+
+    // Async/await treasure hunt
+    async function findTreasure() {
+      const status = document.getElementById('status');
+      const progress = document.getElementById('progress');
+      const startButton = document.getElementById('start');
+      let progressValue = 0;
+
+      const updateStatus = (message, isError = false) => {
+        status.textContent = message;
+        status.className = `text-xl mb-6 text-center h-12 ${isError ? 'text-red-400' : 'text-white'}`;
+        progressValue += 16.67; // 100 / 6 stages
+        progress.style.width = `${progressValue}%`;
+      };
+
+      startButton.disabled = true;
+      try {
+        const clue = await TreasureMap.getInitialClue();
+        updateStatus(clue);
+        const location = await TreasureMap.decodeAncientScript(clue);
+        updateStatus(location);
+        const jungle = await TreasureMap.navigateJungle(location);
+        updateStatus(jungle);
+        const gate = await TreasureMap.unlockGate(jungle);
+        updateStatus(gate);
+        const chest = await TreasureMap.searchTemple(gate);
+        updateStatus(chest);
+        const treasure = await TreasureMap.openTreasureBox();
+        updateStatus(treasure);
+      } catch (error) {
+        updateStatus(`Failed: ${error}`, true);
+      } finally {
+        startButton.disabled = false;
+      }
+    }
+
+    // p5.js animation setup
+    function setup() {
+      let canvas = createCanvas(400, 150);
+      canvas.parent('animation');
+      textAlign(CENTER, CENTER);
+      textSize(18);
+    }
+
+    function draw() {
+      background(75);
+      const message = document.getElementById('status').textContent;
+      fill(255);
+      
+      // Animations for each stage
+      if (message.includes('library')) {
+        // Library: Draw a book
+        fill(139, 69, 19);
+        rect(170, 50, 60, 40);
+        fill(255);
+        text('📜', 200, 70);
+      } else if (message.includes('Decoding')) {
+        // Decoding: Draw a scroll
+        fill(200);
+        ellipse(170, 70, 40, 40);
+        ellipse(230, 70, 40, 40);
+        line(170, 70, 230, 70);
+      } else if (message.includes('jungle')) {
+        // Jungle: Draw trees
+        fill(34, 139, 34);
+        triangle(180, 90, 200, 50, 220, 90);
+        triangle(150, 90, 170, 50, 190, 90);
+        fill(255);
+        text('🌿', 200, 70);
+      } else if (message.includes('Gate')) {
+        // Gate: Draw a gate
+        fill(169, 169, 169);
+        rect(160, 40, 80, 60);
+        fill(255);
+        text('🔐', 200, 70);
+      } else if (message.includes('chest')) {
+        // Chest: Draw a chest
+        fill(184, 134, 11);
+        rect(160, 50, 80, 40);
+        fill(255);
+        text('📦', 200, 70);
+      } else if (message.includes('treasure')) {
+        // Treasure: Draw a gem
+        fill(255, 215, 0);
+        text('💎', 200, 70);
+      }
+      // Display status text with slight fade effect
+      fill(255, 255, 255, 200 + 55 * sin(frameCount * 0.05));
+      text(message, 200, 120);
+    }
+
+    // Start button event
+    document.getElementById('start').addEventListener('click', findTreasure);
+  </script>
+</body>
+</html>
